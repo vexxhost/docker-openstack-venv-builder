@@ -40,12 +40,12 @@ jobs:
       packages: write
       pull-requests: write
     steps:
-      - uses: vexxhost/docker-atmosphere/.github/actions/checkout@c2a2333f668bfbf131bd2a7aa8c387be80f0ea85 # main
+      - uses: vexxhost/docker-atmosphere/.github/actions/checkout@68c03a9f4ec968460def6749f1458381f33b4996 # main
         with:
           repository: vexxhost/requirements
           ref: 06f686dbd026e1d8b474c14ba18e0a2aa36660b9 # unmaintained/2023.1
 
-      - uses: vexxhost/docker-atmosphere/.github/actions/build-image@c2a2333f668bfbf131bd2a7aa8c387be80f0ea85 # main
+      - uses: vexxhost/docker-atmosphere/.github/actions/build-image@68c03a9f4ec968460def6749f1458381f33b4996 # main
         with:
           image-name: ${{ matrix.image-name }}
           build-contexts: requirements=vexxhost/requirements
