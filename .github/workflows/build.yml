@@ -18,22 +18,22 @@ jobs:
         include:
           - name: ubuntu
             image-name: openstack-venv-builder-ubuntu
-            from: ghcr.io/vexxhost/python-base-ubuntu:zed@sha256:d0bd2ab5c3fa9518256c67325b71b8b98c2fbe0c2565b117c12313d8e7aa6363
+            from: ghcr.io/vexxhost/python-base-ubuntu:zed@sha256:318c4c239f050cfd77de28cb92cb8297f3658f2bdf909d045b551613a351a312
           - name: ubuntu-cloud-archive
             image-name: openstack-venv-builder-ubuntu-cloud-archive
-            from: ghcr.io/vexxhost/python-base-ubuntu-cloud-archive:zed@sha256:1c13592aff17247b728ae14bb05dbcc2c8f697c120a7161ea14a839623112eb1
+            from: ghcr.io/vexxhost/python-base-ubuntu-cloud-archive:zed@sha256:476d9bf5720ff7ec51d5e78214cc968a265a11d310702c51666bc37abef3897d
           - name: ubuntu-cloud-archive-legacy
             image-name: openstack-venv-builder
-            from: ghcr.io/vexxhost/python-base:zed@sha256:31efb787243af2b90e551170170ff9a31aac736f6f0c01fcf6992b9a6a6fb7ea
+            from: ghcr.io/vexxhost/python-base:zed@sha256:c49165016e5cbb8fe3697301b10600909c133927acd483da79f9da2bcb30a203
           - name: debian
             image-name: openstack-venv-builder-debian
-            from: ghcr.io/vexxhost/python-base-debian:zed@sha256:3fe42f4df854c8f40583970b32abbd3f7d15c067fd3d94b19440a1cc7e2b8419
+            from: ghcr.io/vexxhost/python-base-debian:zed@sha256:7ca19c354814a0c8ad36c3bf6f3e30b64d60cc1899ed840cbf2874467b1dcdbc
           - name: rockylinux
             image-name: openstack-venv-builder-rockylinux
-            from: ghcr.io/vexxhost/python-base-rockylinux:zed@sha256:6880b5337dd1e0dbcf617270bed9f0d454a5ec0a3562f66812c0520a22f901cf
+            from: ghcr.io/vexxhost/python-base-rockylinux:zed@sha256:f6817eedd3a75769eedecbb6114b602d3d3e18981cd299326864ccb7b59377be
           - name: almalinux
             image-name: openstack-venv-builder-almalinux
-            from: ghcr.io/vexxhost/python-base-almalinux:zed@sha256:33c6c95b8c5149886984648d4c8e60745b193e6287d5ae729a5833d01c8f2e91
+            from: ghcr.io/vexxhost/python-base-almalinux:zed@sha256:b79e6f1b22c626da6bdbe1b311f917be8cf94409d305eec416aa9ac525168858
     permissions:
       contents: read
       id-token: write
