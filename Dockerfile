@@ -40,14 +40,45 @@ sed -i 's/^XStatic-tv4===.*/XStatic-tv4===1.2.7.1/' /upper-constraints.txt
 EOF
 
 FROM ${FROM}
-ENV UV_INDEX=https://packages.vexxhost.com/pypi/openstack/simple/
 RUN --mount=type=bind,source=bindep.txt,target=/bindep.txt \
     --mount=type=bind,from=ghcr.io/vexxhost/build-utils:latest@sha256:269ad7ec5a1d8417be1f6602bea255c8a6eaacd14db9344aed2f9ec6fa88abb0,source=/bin,target=/build \
     /build/install-bindep-packages
 COPY --from=ghcr.io/astral-sh/uv:latest@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /bin/
+COPY --from=ghcr.io/vexxhost/wheelhouse:2023.2@sha256:d6a0221b7445d486654d75c7bc04ec1363ffbf3c5bb7fbf57210b8afcb88cdc6 --link /wheels /wheels
+ENV UV_INDEX="https://packages.vexxhost.com/pypi/openstack/simple/ file:///wheels/simple/"
 COPY --from=upper-constraints --link /upper-constraints.txt /upper-constraints.txt
 RUN <<EOF bash -xe
 uv venv --system-site-packages /var/lib/openstack
+# Drop setuptools==84.2.1 from the wheelhouse so uv falls back to PyPI for setuptools<82.
+rm -rf /wheels/simple/setuptools /wheels/packages/setuptools-*.whl
+# Prune wheels built for another Python ABI or incompatible Requires-Python so uv
+# falls back to PyPI on Debian/Rocky/Alma while keeping strict first-index priority
+# for compatible wheels (including patched oslo.messaging and sushy).
+python3 - <<'PY'
+import pathlib, re, shutil, sys, zipfile
+py_tag = f"cp{sys.version_info.major}{sys.version_info.minor}"
+py_ver = sys.version_info[:2]
+simple = pathlib.Path("/wheels/simple")
+for whl in sorted(pathlib.Path("/wheels/packages").glob("*.whl")):
+    parts = whl.stem.split("-")
+    tag, abi = parts[-3], parts[-2]
+    drop = bool(re.fullmatch(r"cp\d+", tag) and abi != "abi3" and tag != py_tag)
+    if not drop:
+        with zipfile.ZipFile(whl) as zf:
+            meta = [n for n in zf.namelist() if n.endswith(".dist-info/METADATA")][0]
+            for line in zf.read(meta).decode("utf-8", "replace").splitlines():
+                if line.lower().startswith("requires-python:"):
+                    req = line.split(":", 1)[1]
+                    for m in re.finditer(r">=\s*(\d+)\.(\d+)", req):
+                        if py_ver < (int(m.group(1)), int(m.group(2))):
+                            drop = True
+                    break
+    if drop:
+        pkg = re.sub(r"[-_.]+", "-", parts[0]).lower()
+        print(f"Pruning incompatible wheel {whl.name} ({pkg})")
+        whl.unlink()
+        shutil.rmtree(simple / pkg, ignore_errors=True)
+PY
 uv pip install \
     --constraint /upper-constraints.txt \
         confluent-kafka \
