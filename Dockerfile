@@ -44,7 +44,7 @@ RUN --mount=type=bind,source=bindep.txt,target=/bindep.txt \
     --mount=type=bind,from=ghcr.io/vexxhost/build-utils:latest@sha256:269ad7ec5a1d8417be1f6602bea255c8a6eaacd14db9344aed2f9ec6fa88abb0,source=/bin,target=/build \
     /build/install-bindep-packages
 COPY --from=ghcr.io/astral-sh/uv:latest@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /bin/
-COPY --from=ghcr.io/vexxhost/wheelhouse:2023.2@sha256:d6a0221b7445d486654d75c7bc04ec1363ffbf3c5bb7fbf57210b8afcb88cdc6 --link /wheels /wheels
+COPY --from=ghcr.io/vexxhost/wheelhouse:2023.2@sha256:d48bbed107b8a2a2da66af327d70a77d4552054a8696d831e19302e4c5d63418 --link /wheels /wheels
 ENV UV_INDEX="https://packages.vexxhost.com/pypi/openstack/simple/ file:///wheels/simple/"
 COPY --from=upper-constraints --link /upper-constraints.txt /upper-constraints.txt
 RUN <<EOF bash -xe
